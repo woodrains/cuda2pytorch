@@ -1,0 +1,654 @@
+                                                 GPU Kernel Scientist: An LLM-Driven Framework for Iterative Kernel
+                                                                            Optimization
+
+
+                                                                                      Martin Andrews 1 Sam Witteveen 1
+
+
+                                                                   Abstract                                   Benchmarks and Ancestry
+
+                                                                                                              For all the kernels:
+                                                                                                                                                                Evolutionary Selector
+
+                                                                                                                                                                Documentation:            Gemini
+                                                                                                                                                                                                                      Experiment Designer
+
+                                                                                                                                                                                                                      Documentation:           Gemini
+                                                                                                                                                                * Mission statement       Flash                       * Mission statement      Flash
+                                                                                                              * Show the kernel ID
+                                                Optimizing GPU kernels for high performance                   * With their parent's ID                          * Listing of IDs and Benchmarks                       * ? Related Blog Post
+
+
+
+
+                                                                                                                                                                                                     2 code samples
+                                                                                                                                                   Population
+                                                                                                              * And an array of benchmarks                                                                            * Base HIP code
+
+
+
+
+                                                                                                                                                                                                     : Base & Ref
+                                                                                                                                                   Details
+arXiv:2506.20807v2 [cs.LG] 22 Aug 2025
+
+
+
+
+                                                                                                                                                                Return the following:
+                                                is a complex task, often demanding deep archi-                                                                  * Suitable Base code ID                               Create the following:
+                                                                                                                                                                * Relevant Ref code ID                                * 10 'avenues' of research
+                                                tectural knowledge, extensive profiling, and itera-                                                             * Explanation of approach                             * 5 experiment designs
+                                                                                                                                                                                                                      * Rate each design
+
+                                                tive experimentation. This challenge is amplified
+                                                                                                                                                                                                                        3 experiments to run:
+                                                when targeting newer or less-documented GPU ar-                                 Add results                                                                           Most
+                                                                                                                                                                                                                      Innovative
+                                                                                                                                                                                                                                   Highest
+                                                                                                                                                                                                                                   Potential
+                                                                                                                                                                                                                                               Most
+                                                                                                                                                                                                                                               Certain
+                                                                                                                                to population
+                                                chitectures where traditional development aids are
+                                                                                                              Benchmarking Platform                             Kernel Writer
+                                                scarce. This paper introduces an LLM-powered                  Compilation:                                       Documentation:                          Code, with 1-step history:
+                                                                                                                                                                                                                                               Gemini
+                                                                                                                                                                                                                                           Pro
+                                                “GPU Kernel Scientist,” an automated methodol-                * Does the code compile?
+                                                                                                              * If not, return to Kernel Writer
+                                                                                                                                                  Failures       * Original Problem Statement
+                                                                                                                                                                 * PyTorch model code
+                                                                                                                                                                                                         * Reference Code
+                                                                                                                                                                                                         * Base Code
+                                                                                                                                                                 * MVP HIP code (inefficient)            * Performance uplift in last step
+                                                ogy for iteratively refining accelerator kernels.             Testing:
+                                                                                                              * Correct results from code?                       Additional Data:                        Instructions
+                                                                                                              * If not, return to Kernel Writer                  * 'findings' - about HIP                * Use the 'Experiment' provided
+                                                Our methodology employs LLMs in a multi-stage,                                                                   * Pseudocode for efficient kernel       * Create 'diff' of base code
+                                                                                                              Benchmarking:
+                                                evolutionary process: (a) strategically selecting             * Accurate timing (18 seeds)
+                                                                                                              * No profiling data available
+                                                                                                                                                                 Outputs HIP code
+
+
+                                                promising prior code versions as a basis for new
+                                                iterations; (b) generating hypotheses for optimiza-
+                                                tion experiments, based on existing code and as-
+                                                similated knowledge from general GPU literature;                                      Figure 1. GPU Kernel Scientist Process
+                                                and (c) autonomously implementing these experi-
+                                                ments through code modification and subsequent               Our proposed solution to this problem is a “GPU Kernel
+                                                submission to an external evaluation system, us-             Scientist” – an automated, iterative framework that can opti-
+                                                ing only observed timing data as performance                 mise kernels for non-CUDA hardware, with access only to
+                                                feedback. We detail how this approach navigates              end-to-end timing results.
+                                                the challenges of the AMD MI300 target archi-
+                                                tecture and leverages LLMs to compensate for                 The core idea is to use frontier LLMs to create a cycle
+                                                limited domain-specific human expertise.                     of code selection, experiment ideation, and code genera-
+                                                                                                             tion/modification based only on limited feedback from an
+                                                In addition to our results, we present the architec-
+                                                                                                             online testing/benchmark platform.
+                                                tural design, operational workflow, and qualitative
+                                                insights, highlighting the potential of LLM-driven           The key contributions of this brief paper are:
+                                                agents to democratise and accelerate GPU kernel              • Presenting the novel framework itself;
+                                                optimization, especially in resource-constrained
+                                                                                                             • Demonstrating its application to HIP kernel optimization
+                                                or rapidly updating hardware environments.
+                                                                                                               under severe information/tooling constraints; and
+                                                                                                             • Highlighting how LLMs can bridge knowledge gaps and
+                                         1. Introduction                                                       drive optimization in such scenarios.
+                                         GPU kernel optimization is a significant challenge and tra-         We will first discuss related work, then detail our methodol-
+                                         ditionally requires specialist expertise. This challenge be-        ogy, and early experimental findings. Examples and code
+                                         comes magnified when tackling new/niche hardware with               are available in the Appendix and Supplementary materials.
+                                         limited documentation, doubly so with weak profiling tools.
+                                            1
+                                              Singapore. Correspondence to: Martin Andrews <kernelsci-
+                                                                                                             2. Related Work
+                                         entist@mdda.net>.                                                   Computer code has long been a target of evolutionary meth-
+                                         ES-FoMo : Third Workshop on Efficient Systems for Foundation        ods (Koza, 1992), where functions were directly encoded in
+                                         Models @ ICML 2025, Vancouver, Canada. Copyright 2025 by            tree structures that use analogues of the crossover and muta-
+                                         the author(s).                                                      tion analogues from Genetic Algorithms (Holland, 1975) to
+
+                                                                                                         1
+                     GPU Kernel Scientist: An LLM-Driven Framework for Iterative Kernel Optimization
+
+create novel offspring. In recent times, though, LLMs have            3. Methods
+provided a new way to create novel individual programs
+from parent code (Novikov et al., 2025; Romera-Paredes                Our GPU Kernel Scientist involves the orchestration of 3
+et al., 2024). Here, the LLM acts as both crossover and mu-           LLM 1 processing stages, which iteratively update a growing
+tation operator, potentially also tuning its own instructions         list of kernels as illustrated in Figure 1.
+in the process (as in Fernando et al., 2024).                         This process was started with a few ‘seed’ kernels, being:
+Our approach is to focus on the LLM crossover process,                • The (provided) basic PyTorch implementation
+emphasising its active role in the code creation and search
+                                                                      • A direct translation of the first kernel into HIP - which
+process. Thus, we have a GPU Kernel Scientist, rather than
+                                                                        was approximately 6 times slower than PyTorch
+a GPU Kernel Evolver.
+Indeed, this work may also be cast as a synthesis between             • A translation of the problem into a HIP kernel that made
+the proposed AI Scientist (Lu et al., 2024; Yamada et al.,              use of the Matrix Cores (qv Nvidia’s Tensor Cores)
+2025) and the interesting AI CUDA Engineer (Lange et al.,             While the latter seems like a ‘gift’ to the LLM, the lack of
+2025). While the scope of our ‘science’ is far more limited           code examples using the low-precision operations on this
+than the former, our focus on writing kernel code is more             specific hardware made even human/AI co-creation of a
+aligned than the latter. There are several key differences            working (verified to give correct results) very challenging.
+between this work and the AI CUDA Engineer, where our                 This extended deep-dive was then summarised (by the LLM)
+work (i) focusses on one relatively complex kernel (exami-            into a ‘findings’ document, so that the quirks of the hardware
+nation of the AI CUDA Engineer outputs shows that it was              could be concisely used by future iterations.
+tackling many simpler tasks); (ii) optimises for one unusual
+                                                                      Compared to the extensive CUDA (Nickolls et al., 2008)
+hardware platform, where the lack of reference material is a
+                                                                      resources available online, the AMD documentation is
+significant hurdle; and (iii) does not have access to profiling
+                                                                      thin. We made use of the AMD rocWMMA library (AMD,
+information, nor a library of kernels with benchmark data.
+                                                                      2025c), AMD HIP reference (AMD, 2024), and AMD Ma-
+The number of challenges available via KernelBench                    trix Instruction Calculator (AMD, 2025b), largely by getting
+(Ouyang et al., 2025) makes it an excellent benchmark,                the LLM to summarise these sources insofar as they were
+whereas the number of kernels attempted by our system is              relevant to the kernel specifications. We also referred the
+very limited, since our focus is on the kernels required for          LLM to CUDA resources such as Boehm (2022), and Arm-
+the The AMD Developer Challenge 2025 (AMD, 2025a).                    bruster (2024) which details how Nvidia’s Tensor Cores can
+Moreover, the diversity of kernels required for inference             be used. The LLM itself ‘translated’ between Nvidia and
+of LLMs (for instance) may well be decreasing over time,              AMD platforms.
+while the variety of hardware is increasing : These fac-
+tors have influenced the design choices made for our GPU              3.1. LLM Evolutionary Selector
+Kernel Scientist.
+                                                                      The first stage in the GPU Kernel Scientist process is to
+Works such as OpenTuner (Ansel et al., 2014) and Kernel-              select two individuals from the population of different ker-
+Tuner (van Werkhoven, 2019) operate in a way that might be            nels. The members of the population are identified by an
+likened to hyper-parameter tuning. In contrast, the changes           ID, and the IDs of each of their ‘parents’ is also given, as
+to code made by our work can be far more broad in scope               well as the benchmark results for 6 specified MxKxN input
+- potentially testing out radically different approaches to           configurations.
+the kernel optimization problem. Thus, it seems that these
+tuning frameworks could also be applied (automatically, via           The LLM is instructed to choose one of the individuals to
+LLM) to the kernels produced by our system, making the                be the ‘Base’ for the next experiment, and another (the ‘Ref-
+efforts complementary.                                                erence’) to be chosen for its ability to help in analysing
+                                                                      experiments. Thus, instead of having a sophisticated selec-
+Frameworks such as OpenAI Triton (Tillet et al., 2019),               tion mechanism (or other diversity-enhancing ideas, such
+TileLang (Wang et al., 2025) and ThunderKittens (Spector              as in Mouret & Clune (2015)), we rely on the LLM’s abil-
+et al., 2024) aim at reducing the detailed work required to           ity to decide what makes sense from the multi-objective
+implement advanced kernel patterns. However, while these              optimization situation laid out for it.
+frameworks could be a target of future work, the competition
+environment only has support for Triton, and it is not clear          See Appendix A.1 for examples of the decision process that
+the extent to which the AMD low-precision operators would             the LLM reports for several of its choices.
+work. Thus, we decided in our work to focus on optimising
+                                                                         1
+AMD HIP kernels directly.                                                  specifically Gemini 2.5 Flash Preview 05-20, and Gemini 2.5
+                                                                      Pro Preview 05-06
+
+                                                                  2
+                     GPU Kernel Scientist: An LLM-Driven Framework for Iterative Kernel Optimization
+
+3.2. LLM Experiment Designer                                           in-context due to its potential to help contrast with or
+                                                                       support the code changes.
+The second stage in the process is to design useful experi-
+ments to be performed subsequently. For this, we focus on            • For each of these code listings, a one-step experiment
+the existing ‘Base’ code for the individual passed in from             analysis is given, which consists of the description of
+the prior step, and augment this code with external knowl-             the experiment that lead to each code sample, and the
+edge (e.g. blog posts, or summaries of segments of manuals,            performance benchmarks of its parent and itself. NB: By
+as described above).                                                   construction, all this information will exist.
+The key instructions here are two-fold:                              As output, the LLM must produce a new HIP kernel (with
+• Firstly, produce 10 ‘avenues’ that might be considered             calling code, ready for PyTorch integration), as well as a
+  for experimentation - this list is intentionally longer than       short report on which techniques it used to implement the
+  required, but it has been found that this increases the            experiment rubric (this part was also added to the one-step
+  diversity of options available to the second part;                 experiment analysis above, for completeness, since it was
+                                                                     occasionally observed that the LLM decided against actually
+• Secondly, produce 5 experiment plans, which involve an             following through with the whole experiment rubric).
+  overall experiment description, and then multiple lines
+  of rubric. In addition, the LLM is asked to estimate the           The Supplementary material (see Appendix A.4) includes an
+  range of performance benefit that the experiment might             example a HIP kernel produced by the GPU Kernel Scientist,
+  produce, as well as the degree to which the experiment is          and Appendix A.3 has a breakdown of its key features.
+  ‘innovative’.
+                                                                     3.4. Kernel Testing & Evaluation
+See Appendix A.2 for examples of the experiment planning
+process that the LLM reports.                                        The kernel testing and evaluation regime was dictated by
+                                                                     the The AMD Developer Challenge 2025 competition plat-
+Following the ‘planning’ of 5 experiments, 3 of them are
+                                                                     form. Fortunately, command-line tools were available, so
+chosen (without replacement), such that the process always
+                                                                     the whole process could be automated in a closed loop.
+choses those experiments that are (i) the most innovative;
+(ii) the highest maximum performance; and (iii) the highest          Note, however, that the constraints that the competition’s
+minimum performance. This helps to keep a broad range of             interface imposed on our GPU Kernel Scientist also meant
+alternative paths under consideration, and leads to 3 inde-          that the system had to be more capable than if those con-
+pendent instances of the LLM Kernel Writer being launched            straints were not present. The most significant limitation
+for the next step in the process.                                    was the lack of any tools for profiling the kernels (apart from
+                                                                     end-to-end running time for each of the benchmark MxKxN
+3.3. LLM Kernel Writer                                               configurations).
+This stage lies at the heart of the GPU Kernel Scientist pro-        In addition, in order to be a ‘good citizen’, it was decided
+cess : Without the ability to produce syntactically correct          that requests for testing/evaluation should only be made se-
+kernel code, while following the instructions in an exper-           quentially (rather than in parallel), which limited the overall
+iment’s rubric, the whole process would clearly fail. For-           number of kernels that could be processed.
+tunately, the Gemini 2.5 Pro model used was surprisingly
+capable of producing valid code, even when asked to make             4. Findings
+significant structural changes.
+                                                                     As noted above, there were several constraints around which
+Extensive context is provided to the LLM:                            the GPU Kernel Scientist system had to navigate, and these
+• Description of the task (as provided by the competition            are addressed in the following subsections.
+  organisers), along with the PyTorch basic implementation
+  for the task;                                                      4.1. Limited Target-Specific Documentation
+• The ‘findings’ document produced in collaboration with             The CUDA ecosystem is much better supported than the
+  the LLM (see earlier), with pseudocode for a high perfor-          AMD server-class MI300 GPU targeted for kernel devel-
+  mance kernel;                                                      opment here. Thus, the GPU Kernel Scientist system was
+                                                                     required to be able to probe the capabilities of the GPU for
+• Two code listings : One for the ‘Reference’ code, the
+                                                                     itself, and apply fundamental GPU optimization principles
+  other for the ‘Base’ code. The Base code will be the
+                                                                     rather than specific hardware pre-trained knowledge.
+  basis of the ‘diff’ through which the output HIP code is
+  produced, while the Reference code (suggested by the               Also important was the observed ability of the LLM to
+  LLM Evolutionary Selector in the first stage) is provided          generalize from related architectures (e.g. inferring HIP
+
+                                                                 3
+                      GPU Kernel Scientist: An LLM-Driven Framework for Iterative Kernel Optimization
+
+best practices from CUDA documentation if provided in                    LLM Kernel Writer chose to implement) that the system can
+prompts), and then verify its understanding by performing                achieve self-consistent directed action through the experi-
+well-chosen experiments.                                                 mental loop. Thus, the system has properties that apparently
+                                                                         go beyond those of the the individual LLMs that make it up.
+4.2. Compensating for Lack of Profiling Tools
+                                                                         4.5. Competition Results
+Since the competition submission benchmark timings were
+the only evaluation tool available, the present system had               Table 1 shows illustrative results from the Competition,
+no choice by to use them as the primary performance signal.              where the leaderboard was based on the geometric average
+Thus, the LLM had to correlate code changes with these                   execution time of the submitted kernel(s) over 18 specific
+black-box timing results (implicitly, or by being shown                  matrix input sizes.
+before/after benchmarks). The authors also observed the
+LLM performing experiments designed to isolate effects of
+specific changes to infer their performance impact.                           Table 1. AMD Developer Challenge - summary results
+                                                                                                   Execution
+Thus, while having better profiling tools would clearly have
+                                                                             Implementation        time in µs   Comment
+been a benefit, our GPU Kernel Scientist was shown to be
+capable of optimising code under harsh constraints.                          PyTorch reference         ≈ 850    Uses library fp16
+                                                                                      st
+                                                                             Human 1 place               105    top-8 had access
+4.3. Augmenting Limited Human Expertise                                                                         to actual MI300
+One clear objective in building the system was for it to                     Naı̈ve HIP              ≈ 5000     Unoptimized
+perform competitively without the authors having to become                   This work                ≈ 450     LLM-only
+GPU experts in the process. Thus, a conscious decision
+was made to require all ‘clever’ steps in the process of
+                                                                         One unknown about the final leaderboard is the highest
+bootstrapping the system to originate from the LLM itself.
+                                                                         position (lowest time) of the human entry that did not have
+This included a lengthy initial hardware probing phase (this
+                                                                         access to actual hardware. The authors believe that having
+debugging was done by examining the return values of the
+                                                                         access to profiling information, and faster iteration cycles
+competition test interface) being driven by the LLM, so that
+                                                                         for hyper-parameter optimisation, would enable the LLMs
+it could produce its own ‘findings’ documentation2 .
+                                                                         to optimise in a more focussed way.
+Once the initial bootstrapping phase was over, all decisions
+about which code to change, and how, were left to the LLM
+                                                                         5. Discussion & Future Work
+system. If new documents were found that might be ap-
+propriate (e.g. blog posts), they were given to the LLM to               It is clear that the Gemini 2.5 Pro models can effectively
+digest into a form that was more relevant to the current task            generating syntactically correct and novel HIP code. Sur-
+- and this digested form was made available to the LLM                   prisingly, previously common challenges (such as “halluci-
+Experiment Designer.                                                     nations”, producing non-compiling code, or difficulty with
+                                                                         highly complex logic) did not seem to be a major factor.
+In this way, the LLM became a “knowledge partner,” sug-
+                                                                         This may have been a result of the LLM contexts being
+gesting techniques that the authors were not aware of. In
+                                                                         carefully controlled, with known-working code consistently
+addition, the GPU Kernel Scientist system eliminated any
+                                                                         being present by construction.
+trial and error burden for human developers by proposing
+informed experiments that it itself performed iteratively.               One surprising facet of this work is the extent to which the
+                                                                         system was able to bootstrap itself from very little available
+4.4. Iterative Refinement as a Discovery Process                         documentation. While the first working HIP kernel was
+                                                                         ‘easy’, to understand the semantics of the compiler intrin-
+The loop created for the GPU Kernel Scientist allows the                 sics for AMD Matrix Cores required actively probing for
+system as a whole to learn about the target architecture                 compilation/execution errors until the actual behaviour was
+through experimentation, without explicit guidance.                      revealed. The Gemini 2.5 Pro LLM was found to be capable
+It is clear (from reading the output of the LLM Experi-                  of prompting for human intervention to enable this kind of
+ment Design process, as well as the techniques that the                  debugging process.
+   2
+     Apparently, there were issues concerning the layout of mem-         In the specific case of the AMD MI300, the kernels devel-
+ory blocks on the Matrix Core units, and how these could be spread       oped by humans over the course of the competition could
+across a warp. As may be apparent, the details were left to the          provide substantial extra documentation of the capabilities
+LLM, for its own consumption.                                            of these GPUs, significantly supplementing the sample code
+
+                                                                     4
+                    GPU Kernel Scientist: An LLM-Driven Framework for Iterative Kernel Optimization
+
+that was available from public sources. This could immedi-             architecture.pdf.
+ately be used in the context of our work to enable optimisa-
+tion of other AMD targets.                                           AMD.    AMD developer challenge, May 2025a.
+                                                                      URL   https://www.datamonsters.com/amd-
+5.1. Broader Implications & Limitations                               developer-challenge-2025.
+
+The GPU Kernel Scientist system shows potential for de-              AMD.      Amd matrix instruction calculator,
+mocratizing high-performance GPU programming. This                    2025b.    URL https://github.com/ROCm/
+could be used to accelerate kernel development cycles, es-            amd matrix instruction calculator.
+pecially for exploratory work on new hardware, which is an
+important factor in an industry that is currently beholden to        AMD. AMD rocWMMA library, 2025c. URL https:
+a single supplier of GPU hardware.                                    //github.com/ROCm/rocWMMA.
+As mentioned earlier, the system’s current reliance on ex-
+ternal evaluation means that it does not operate in parallel,        Ansel, J., Kamil, S., Veeramachaneni, K., Ragan-Kelley,
+causing it to make slow optimization progress overall. In ad-         J., Bosboom, J., O’Reilly, U.-M., and Amarasinghe, S.
+dition, the authors believe that having access to fine-grained         OpenTuner. In Proceedings of the 23rd international
+feedback from profilers would give the GPU Kernel Scien-               conference on Parallel architectures and compilation,
+tist system a significant boost in capability.                         New York, NY, USA, August 2014. ACM.
+
+                                                                     Armbruster, A. How to write a fast matrix multi-
+5.2. Future Work
+                                                                       plication from scratch with Tensor Cores, 8 2024.
+The overall structure of the GPU Kernel Scientist lends                URL https://alexarmbr.github.io/2024/
+itself to adaptation to other target hardware, frameworks              08/10/How-To-Write-A-Fast-Matrix-
+and tooling. Applications could include hardware from                  Multiplication-From-Scratch-With-
+vendors with a currently limited installed base, or vendors            Tensor-Cores.html.
+want to build out broader capabilities without having to
+scale human resources.                                               Boehm, S. How to optimize a CUDA matmul ker-
+                                                                       nel for cuBLAS-like performance: a worklog, 12
+To facilitate our system’s adaptability to new frameworks              2022. URL https://siboehm.com/articles/
+(where there could potentially be little up-to-date documen-           22/CUDA-MMM.
+tation) we are planning to build automatic tools to expand
+the knowledge base that it can access dynamically.                   Fernando, C., Banarse, D. S., Michalewski, H., Osindero,
+In conclusion, our GPU Kernel Scientist demonstrates the               S., and Rocktäschel, T. Promptbreeder: Self-referential
+profound potential of LLM-driven evolutionary processes                self-improvement via prompt evolution. In Salakhutdi-
+to navigate and conquer complex optimization challenges,               nov, R., Kolter, Z., Heller, K., Weller, A., Oliver, N.,
+even with limited prior knowledge or tooling, showcasing a             Scarlett, J., and Berkenkamp, F. (eds.), Proceedings of
+powerful new paradigm for performance engineering.                     the 41st International Conference on Machine Learn-
+                                                                       ing, volume 235 of Proceedings of Machine Learning
+                                                                       Research, pp. 13481–13544. PMLR, 21–27 Jul 2024.
+Acknowledgements                                                       URL https://proceedings.mlr.press/v235/
+Support for this research was provided by the Google AI                fernando24a.html.
+Developer Programs team, including access to the Gemini
+models and GPUs on Google Cloud Platform.                            Holland, J. H. Adaptation in natural and artificial systems.
+                                                                       Complex Adaptive Systems. Bradford Books, Cambridge,
+The authors thank the ES-FoMo III workshop reviewers for               MA, 1975.
+their time and valuable feedback.
+                                                                     Koza, J. R. Genetic programming. Complex Adaptive
+References                                                             Systems. Bradford Books, Cambridge, MA, December
+                                                                      1992.
+AMD.        AMD Instinct MI300 Instruction Set
+ Architecture Reference Guide, 2024.      URL                        Lange, R. T., Prasad, A., Sun, Q., Faldor, M., Tang, Y.,
+ https://www.amd.com/content/dam/amd/                                  and Ha, D. The AI CUDA engineer: Agentic CUDA
+ en/documents/instinct-tech-docs/                                      kernel discovery, optimization and composition. Tech-
+ instruction-set-architectures/amd-                                    nical report, Sakana AI, 02 2025. URL https://
+ instinct-mi300-cdna3-instruction-set-                                 pub.sakana.ai/ai-cuda-engineer/paper/.
+
+                                                                 5
+                    GPU Kernel Scientist: An LLM-Driven Framework for Iterative Kernel Optimization
+
+Lu, C., Lu, C., Tjarko Lange, R., Foerster, J., Clune,              Wang, L., Cheng, Y., Shi, Y., Tang, Z., Mo, Z., Xie, W.,
+  J., and Ha, D. The AI scientist: Towards fully auto-               Ma, L., Xia, Y., Xue, J., Yang, F., and Yang, Z. Tile-
+  mated open-ended scientific discovery. arXiv e-prints,             Lang: A composable tiled programming model for AI
+  art. arXiv:2408.06292, August 2024. doi: 10.48550/                 systems, 2025. URL https://arxiv.org/abs/
+  arXiv.2408.06292.                                                  2504.17577.
+
+Mouret, J.-B. and Clune, J. Illuminating search spaces by           Yamada, Y., Lange, R. T., Lu, C., Hu, S., Lu, C., Fo-
+ mapping elites, 2015. URL https://arxiv.org/                         erster, J., Clune, J., and Ha, D. The AI scientist-v2:
+ abs/1504.04909.                                                      Workshop-level automated scientific discovery via agen-
+                                                                      tic tree search, 2025. URL https://arxiv.org/
+Nickolls, J., Buck, I., Garland, M., and Skadron, K. Scalable         abs/2504.08066.
+  parallel programming with CUDA. In ACM SIGGRAPH
+  2008 classes, New York, NY, USA, August 2008. ACM.
+
+Novikov, A., Vũ, N., Eisenberger, M., Dupont, E., Huang,
+  P.-S., Wagner, A. Z., Shirobokov, S., Kozlovskii,
+  B., Ruiz, F. J. R., Mehrabian, A., Kumar, M. P.,
+  See, A., Chaudhuri, S., Holland, G., Davies, A.,
+  Nowozin, S., Kohli, P., and Balog, M. AlphaEvolve:
+ A coding agent for scientific and algorithmic discov-
+  ery. Technical report, Google DeepMind, 05 2025.
+  URL        https://storage.googleapis.com/
+  deepmind-media/DeepMind.com/Blog/
+  alphaevolve-a-gemini-powered-
+  coding-agent-for-designing-advanced-
+  algorithms/AlphaEvolve.pdf.
+
+Ouyang, A., Guo, S., Arora, S., Zhang, A. L., Hu, W.,
+  Ré, C., and Mirhoseini, A. KernelBench: Can LLMs
+ write efficient GPU kernels?, 2025. URL https://
+  arxiv.org/abs/2502.10517.
+
+Romera-Paredes, B., Barekatain, M., Novikov, A., Balog,
+  M., Kumar, M. P., Dupont, E., Ruiz, F. J. R., Ellen-
+  berg, J. S., Wang, P., Fawzi, O., Kohli, P., and Fawzi,
+  A. Mathematical discoveries from program search with
+  large language models. Nature, 625(7995):468–475, Jan-
+  uary 2024.
+
+Spector, B. F., Arora, S., Singhal, A., Fu, D. Y., and
+  Ré, C. ThunderKittens: Simple, fast, and adorable
+  AI kernels, 2024. URL https://arxiv.org/abs/
+  2410.20399.
+
+Tillet, P., Kung, H. T., and Cox, D. Triton: an intermediate
+   language and compiler for tiled neural network computa-
+   tions. In Proceedings of the 3rd ACM SIGPLAN Interna-
+   tional Workshop on Machine Learning and Programming
+  Languages, New York, NY, USA, June 2019. ACM.
+
+van Werkhoven, B.            Kernel tuner:    A search-
+  optimizing GPU code auto-tuner.         Future Gener-
+  ation Computer Systems, 90:347–358, 2019. doi:
+  https://doi.org/10.1016/j.future.2018.08.004.   URL
+  https://www.sciencedirect.com/science/
+  article/pii/S0167739X18313359.
+
+                                                                6
+                   GPU Kernel Scientist: An LLM-Driven Framework for Iterative Kernel Optimization
+
+A. Appendix
+A.1. LLM Evolutionary Selector
+Here are three typical samples from the output of Evolutionary Selector stage, illustrating the way in which the LLM is
+capable of sophisticated judgements:
+
+basis_code: "00052"
+basis_reference: "00046"
+rationale: >
+  "Run 00052 is selected as the basis code due to its consistently lowest average
+  benchmark scores across all input configurations, indicating the best overall
+  performance achieved so far.
+  Run 00046 is chosen as the reference because it represents a divergent optimization
+  path from a common ancestor (00037), offering specific strengths
+  (e.g., better performance on the first benchmark than 00052) that can provide valuable
+  comparative insights for the kernel scientist, despite its overall lower performance."
+
+basis_code: "00089"
+basis_reference: "00087"
+rationale: >
+  "Run 00089 is selected as the basis code due to its superior overall performance,
+  achieving the lowest average benchmark score and excelling in
+  five out of six configurations.
+  Run 00087, its direct parent, is chosen as the reference because it represents the
+  immediate previous highly optimized iteration, providing crucial context
+  for understanding the precise improvements and minor trade-offs leading to the
+  current best performance."
+
+basis_code: "00097"
+basis_reference: "00091"
+rationale: >
+  "Run 00097 is chosen as the basis for new experiments due to its consistently
+  best overall performance across all benchmark configurations.
+  Run 00091 is selected as the reference because,
+  while an ancestor with a higher total benchmark score,
+  it uniquely performs better on one specific configuration (m=6144, k=512, n=4096),
+  providing valuable insight into optimization trade-offs for the kernel scientist."
+
+
+
+
+                                                          7
+                   GPU Kernel Scientist: An LLM-Driven Framework for Iterative Kernel Optimization
+
+A.2. LLM Experiment Designer
+Here is a sample from the output of Experiment Designer stage, showing how the Avenues (truncated here) provide helpful
+ideation for the Experiments, and also how the LLM believes that it is capable of estimating the likely performance gains,
+and also opining on each experiment’s ‘innovation’:
+
+## Task 1: Optimization Avenues
+
+* **LDS Bank Conflict Mitigation for A/B Data:** Analyze and re-pad shared memory ...
+* **Optimized LDS Layout for rocWMMA:** Adjust the storage pattern of `lds_a_ping/pong` ...
+* **Wider Vectorized Global Loads:** Check if `load_gmem_tile_to_lds_vectorized` ....
+* **Increase Thread Block Occupancy:** Explore larger `TBLOCK_X_DIM` values ...
+* **Cooperative Store to Global C:** Distribute the final write-back of the C matrix ...
+* **Fine-tune Tile Sizes (TB_M, TB_N, TB_K):** Systematically experiment with ...
+* **Optimize Scale Application Loop:** Review the unrolled scaling loop for potential ...
+* **Asynchronous Scale Loading:** Consider decoupling the loading of scaling factors ...
+* **Register Pressure Management:** Profile the kernel's register usage to determine ...
+* **Padding Global Memory Inputs:** For smaller matrix dimensions or specific access ...
+
+## Task 2: Experiments
+
+```yaml
+experiment:
+  - description: >
+      "Rectify the LDS data layout for matrix A and B to perfectly match
+      the expectations of `rocwmma::load_matrix_sync` and its fragment types,
+      addressing potential performance bottlenecks from layout mismatches or bank conflicts.
+      The current global-to-LDS load seems to produce a row-major K x M layout for A,
+      while rocWMMA expects column-major M x K for its `MatrixA_MfmaFrag`."
+    rubric: >
+      "Modify `load_gmem_tile_to_lds_vectorized` to transpose or reorder data during
+      the load from global memory so that `lds_a_target` stores `A` in a column-major
+      M x K format (M being the fastest moving dimension) and `lds_b_target` stores `B`
+      in a row-major K x N format (N being the fastest moving dimension),
+      aligning with the rocWMMA fragment definitions (`col_major` for A, `row_major` for B).
+      Adjust padding if necessary."
+    performance: [15, 40]
+    innovation: 85
+  - description: >
+      "Redesign the final C matrix write-back to global memory by distributing
+        the write operations across all active waves in the thread block, rather than just
+        the first wave, to improve global memory write bandwidth utilization and reduce
+        idle time for other waves."
+    rubric: >
+        "Remove the `if (wave_id_in_block == 0)` guard from the final store loop.
+        Implement a cooperative store pattern (e.g., using `rocwmma::store_matrix_sync`
+        if suitable for `bf16\_t` outputs, or manually distributing the store elements
+        using `threadIdx.x` and `wave_id_in_block`) to ensure all waves contribute to writing
+        the `TB_M x TB_N` tile to global memory.
+        Ensure boundary checks are correctly handled for all contributing threads."
+    performance: [5, 15]
+    innovation: 60
+  - ... etc ...
+
+
+
+
+                                                            8
+                   GPU Kernel Scientist: An LLM-Driven Framework for Iterative Kernel Optimization
+
+A.3. LLM Kernel Writer
+The following is the output from the LLM when asked to explain the various features of a specific kernel produced by the
+GPU Kernel Scientist process. The code for this kernel is included in the Supplementary Material.
+The specific prompt used (in conjunction with copy/pasting the HIP code verbatim) was : “For the following HIP kernel,
+please describe the major features that it has (eg: does it do swizzling, use the AMD Matrix Cores, shared memory, etc)”.
+The output was then converted to LATEX format for inclusion here.
+
+HIP Kernel Major Features (author: Gemini 2.5 Flash)
+This HIP kernel implements a highly optimized General Matrix Multiply (GEMM) operation (C = A × B) with additional
+scaling, specifically tailored for AMD GPUs using the rocWMMA library. It leverages various low-level optimizations to
+maximize performance.
+
+AMD M ATRIX C ORES ( VIA ROC WMMA)
+Integration: The kernel heavily relies on the rocwmma library, which provides C++ interfaces to AMD’s Matrix Fused
+Multiply-Add (MFMA) instructions.
+
+• Fragment Types: MatrixA MfmaFrag, MatrixB MfmaFrag, and Accumulator MfmaFrag are defined using
+  rocwmma::fragment, indicating direct utilization of MFMA hardware.
+
+• MFMA Dimensions: The kernel is configured for a 32x32x16 MFMA variant (MFMA M TILE M = 32u,
+  MFMA N TILE N = 32u, MFMA K TILE K = 16u), which is typical for FP8 inputs on AMD GPUs.
+
+• Core Operation: The mma sync function from rocWMMA is explicitly called to perform the matrix multiplication and
+  accumulation within a wave.
+
+M IXED -P RECISION A RITHMETIC
+• Input Data Types: Input matrices A and B are of type fp8 t ( hip fp8 e4m3 fnuz), a low-precision 8-bit floating-
+  point format.
+
+• Accumulator Data Type: Intermediate accumulation within the Accumulator MfmaFrag is performed in float
+  (single-precision), ensuring higher precision for intermediate sums.
+
+• Output Data Type: The final output matrix C is cast to bf16 t ( hip bfloat16), a 16-bit floating-point format.
+  This common pattern (FP8 compute, FP32 accumulate, BF16 output) is prevalent in AI/ML mixed-precision workflows.
+
+S HARED M EMORY (LDS) AND P IPELINING
+LDS Usage: The kernel extensively utilizes shared memory (Local Data Share) for efficient data staging. Specifically,
+lds a ping, lds a pong, lds b ping, and lds b pong are declared as shared memory buffers to hold tiles of
+matrices A and B.
+
+Double Buffering (Pipelining): A classic ping-pong double-buffering scheme is implemented for loading A and B tiles
+into LDS. This design overlaps computation with data transfer, significantly improving occupancy and reducing memory
+stalls:
+
+• While one set of LDS buffers (ping or pong) is used for computation (by compute lds tile mma), the other is
+  concurrently filled with the next tile from global memory (by load gmem tile to lds vectorized).
+
+• Strategic synchronize workgroup() calls ensure data coherence and proper synchronization between the load and
+  compute stages of the pipeline.
+
+                                                           9
+                    GPU Kernel Scientist: An LLM-Driven Framework for Iterative Kernel Optimization
+
+LDS R E - PURPOSING FOR S CALE C ACHING
+Dynamic Use: A sophisticated optimization employed is the re-purposing of the already used LDS buffers (specifically
+lds a double buffers) for caching a scale and b scale values. This occurs after the corresponding A/B data has
+been processed by the MFMA units within that pipeline stage. The technique involves casting the LDS pointers (fp8 t*)
+to float* to overlay the scale data.
+
+Efficiency: This approach maximizes the utilization of the limited LDS capacity by dynamically allocating different data
+types to the same memory region at different stages of the kernel’s execution. Scales are cooperatively loaded into LDS by
+all threads in the block.
+
+M ULTI -WAVE T HREAD B LOCK E XECUTION
+Block Configuration: The kernel is configured with TBLOCK X DIM = 128u (or potentially 256u), which is a multiple
+of AMD’s typical wave size (64). This means each thread block launches and manages multiple waves concurrently.
+
+• Distributed Global Memory Loads: The load gmem tile to lds vectorized function distributes the global
+  memory load tasks among all threads in the block (block thread id), ensuring efficient utilization of global memory
+  bandwidth.
+
+• Redundant Per-Wave MFMA Computation: Each wave within the block computes the MFMA operations (mma sync)
+  redundantly on the same LDS data. This is often an efficient pattern for rocWMMA as fragment operations are typically
+  wave-level and results are accumulated within each wave’s private registers.
+
+• Single-Wave Global Memory Write: Crucially, the final results are written from the accumulator fragments to global
+  memory only by wave id in block == 0. This prevents redundant writes and potential write conflicts to the same
+  global memory locations from different waves within the same block, which would otherwise lead to correctness issues or
+  severe performance degradation.
+
+S CALING AND Q UANTIZATION
+Dynamic Range: The kernel takes separate global a scale ptr and global b scale ptr inputs, which are
+per-matrix-element scaling factors.
+
+Per-Element Scaling: It applies a per-element scaling to the accumulated FP32 results using the formula accum value
+* scale a val * scale b val inv (where scale b val inv is the inverse of the B-scale). This scaling is
+performed before the final cast to BF16 for storage in global memory. This mechanism is characteristic of dynamic range
+quantization methods used in machine learning inference to map low-precision inputs to higher-precision outputs.
+
+DATA L AYOUTS AND ACCESS PATTERNS
+• Matrix Layouts: Input matrices A and B are configured for column-major global layout (col major), while the output
+  matrix C is configured for row-major global layout (row major).
+
+• Vectorized Loads: The load gmem tile to lds vectorized helper function performs vectorized loads from
+  global memory to LDS (e.g., loading 4 FP8 elements at once by casting to an int* pointer), optimizing global memory
+  bandwidth utilization.
+
+S WIZZLING
+Implicit Handling: The kernel does not explicitly implement data swizzling (reordering elements to optimize cache
+locality or access patterns beyond linear/vectorized loads) within its custom load routines. Instead, this detail is delegated to
+the rocWMMA library. The rocwmma::load matrix sync function internally handles the necessary data reordering
+and packing of matrix fragments to align with the specific memory access patterns and data layouts expected by the
+underlying MFMA hardware for optimal performance.
+
+                                                               10
+                    GPU Kernel Scientist: An LLM-Driven Framework for Iterative Kernel Optimization
+
+  In summary, this HIP kernel exemplifies a highly optimized, mixed-precision GEMM implementation designed for AMD
+GPUs, demonstrating advanced techniques for performance and correctness by deeply integrating with hardware features
+and memory hierarchy.
+
+A.4. Supplementary Materials
+To access a zip file of Supplementary Materials, please use the following link:
+https://drive.google.com/file/d/1uPE6 RLA0agwS2VwF- ZCwxWoeT1Sr3D/view
+
+
+
+
+                                                            11
+

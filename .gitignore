@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
+
+# Virtual envs
+.venv/
+venv/
+env/*
+!env/setup_conda.sh
+
+# Logs and artifacts
+/runs/*
+!/runs/.gitkeep
+
+# Build/packaging
+dist/
+build/
+*.egg-info/
+
+# Misc
+.cache/
+*.log

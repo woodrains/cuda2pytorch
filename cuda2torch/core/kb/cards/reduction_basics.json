@@ -1,0 +1,7 @@
+{
+  "source": "playbook",
+  "topic": "reduction",
+  "text": "使用 torch.sum/amax/mean 等按维度归约可替代大多数 block/warp 级归约。注意：1) 明确 dim 与 keepdim；2) 避免产生巨大中间张量（尽量一次性归约）；3) 在需要时使用 contiguous() 保证内存布局；4) 对半精度计算可在 float32 中做累加以降低误差；5) 对掩码归约先 masked_fill(-inf 或 0) 再 reduce。",
+  "meta": {"type": "card", "verified": false}
+}
+

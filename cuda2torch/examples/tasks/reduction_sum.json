@@ -1,0 +1,19 @@
+{
+  "id": "task_reduction_sum_1d",
+  "ir": {
+    "name": "reduce_sum_1d",
+    "inputs": [{"name": "x", "shape": [-1, 1024], "dtype": "float32", "contiguous": true}],
+    "outputs": [{"name": "y", "shape": [-1], "dtype": "float32"}],
+    "pattern": "reduction",
+    "loops": ["grid", "block", "thread"],
+    "reductions": ["dim=-1"],
+    "atomics": null,
+    "sync": false,
+    "shared_mem": false,
+    "access": [{"kind": "global", "indexing": "x[i, j]"}],
+    "notes": {"source": "example"}
+  },
+  "ground_truth": "reduction_sum",
+  "shape": [4096, 1024],
+  "source_cuda": "cuda2torch/examples/cuda_kernels/reduction_sum.cu"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "task_scatter_add_atomic_1d",
+  "ir": {
+    "name": "atomic_add_1d",
+    "inputs": [
+      {"name": "tgt", "shape": [8192], "dtype": "float32", "contiguous": true},
+      {"name": "idx", "shape": [16384], "dtype": "int64", "contiguous": true},
+      {"name": "src", "shape": [16384], "dtype": "float32", "contiguous": true}
+    ],
+    "outputs": [{"name": "y", "shape": [8192], "dtype": "float32"}],
+    "pattern": "scatter",
+    "loops": ["grid", "block", "thread"],
+    "reductions": null,
+    "atomics": ["atomicAdd"],
+    "sync": false,
+    "shared_mem": false,
+    "access": [{"kind": "global", "indexing": "y[idx[i]] += src[i]"}],
+    "notes": {"source": "example"}
+  },
+  "ground_truth": "scatter_add_atomic",
+  "shape": [8192]
+}
+

@@ -1,0 +1,7 @@
+{
+  "source": "playbook",
+  "topic": "gemm-einsum",
+  "text": "tile 化的矩阵乘内核通常可映射为 torch.matmul 或 torch.einsum('...ij,...jk->...ik')。在卷积类嵌套循环中，可采用 F.unfold 或 im2col + matmul 的方式替代共享内存 tile；如尺寸较大且 broadcast 多，可考虑 Triton 实现以降低中间张量。",
+  "meta": {"type": "card", "verified": false}
+}
+

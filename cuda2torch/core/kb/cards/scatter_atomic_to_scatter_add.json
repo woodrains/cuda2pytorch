@@ -1,0 +1,7 @@
+{
+  "source": "playbook",
+  "topic": "scatter-atomic",
+  "text": "将 atomicAdd 聚合改写为张量级 index_add_/scatter_add：准备与目标同形的零张量 T，按指定 dim 将 src 中的值根据 idx 聚合到 T 上。冲突较多时可先对 idx 排序并分段聚合，或使用 Triton 分区减少写冲突。",
+  "meta": {"type": "card", "verified": false}
+}
+
